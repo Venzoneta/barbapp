@@ -24,7 +24,7 @@ El estado de cada barbería se almacena en un documento con versión, comparaci�
 
 ## Desarrollo y validación
 
-`npm run dev` inicia la vista previa. `npm run build` genera el Worker. `npx tsc --noEmit` comprueba tipos. `node --test tests/model.test.mjs` comprueba reglas del negocio. `tests/api.mjs` prueba exclusivamente el Worker local compilado en el puerto 8787, con identidades de prueba: persistencia, aislamiento, rechazo anónimo, protección de origen y cobros concurrentes. No ejecutar contra producción.
+`npm run dev` y `npm run build` usan Next.js en la rama de Vercel. En `main`, el flujo Cloudflare se conserva en `npm run dev:cloudflare`, `npm run build:cloudflare` y `npm run start:cloudflare`. `npx tsc --noEmit` comprueba tipos. `node --test tests/model.test.mjs` comprueba reglas del negocio. `tests/api.mjs` prueba exclusivamente el Worker local compilado en el puerto 8787, con identidades de prueba: persistencia, aislamiento, rechazo anónimo, protección de origen y cobros concurrentes. No ejecutar contra producción.
 
 Las migraciones históricas de D1 están en `drizzle/`. Para Vercel, `scripts/migrate-postgres.mjs` crea las tablas de Postgres/Neon y `vercel.json` programa el cron cada 15 minutos. Para configurar notificaciones, copiar `.env.example` como referencia y cargar los valores mediante variables secretas; nunca subir claves al repositorio. Fuentes tipográficas externas: Google Fonts; el diseño tiene fuentes alternativas locales.
 
