@@ -35,3 +35,19 @@
  .manage-actions{margin-top:18px}.manage-actions button{padding:10px 0;font-size:13px}
 }
 :root[data-theme="dark"] .booking-header{background:#111615ee;border-color:#2b3533}
+@media(max-width:700px){
+ .booking-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;border:0;border-radius:12px;padding:8px;background:#edf2e8}
+ .booking-steps button{min-width:0;min-height:58px;justify-content:center;flex-direction:column;gap:5px;border-radius:9px;padding:7px 3px;font-size:11px;line-height:1.15;color:#8c9785}
+ .booking-steps button>span{width:22px;height:22px;font-size:10px;background:transparent;border-color:#d2dccb}
+ .booking-steps button.current{background:#fff;color:#31512f;box-shadow:0 2px 8px #526d4618}
+ .booking-steps button.current>span{background:#c7eaa1;border-color:#c7eaa1;color:#31512f}
+ .booking-steps button.complete{color:#5b7950;background:#e6f0db}
+ .booking-steps button.complete>span{background:#d3e8c0;border-color:#c0dba9;color:#557647}
+ .booking-confirmed .shop-story{display:none}
+ .booking-confirmed .booking-content{padding-top:12px}
+ .booking-confirmed .confirmation-icon{margin-bottom:18px}
+ .booking-confirmed .booking-kicker{margin-bottom:9px}
+ .booking-confirmed .booking-content>h2{font-size:27px}
+ .booking-confirmed .confirmation-card{margin-top:18px}
+}
+:root[data-theme="dark"] .booking-steps{background:#202a24}:root[data-theme="dark"] .booking-steps button.current{background:#29382d;color:#d7edc3}
