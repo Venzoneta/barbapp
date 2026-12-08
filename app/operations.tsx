@@ -1,13 +1,13 @@
 'use client';
 import {useState} from 'react';
 import {type State,type Barber,type Service,today,defaultBarber} from '../lib/model';
-import {ExternalLink,Copy,Plus,CalendarDays,Users,Scissors,Clock,TrendingUp,ShieldCheck} from 'lucide-react';
+import {ExternalLink,Copy,Plus,CalendarDays,Users,Scissors,Clock,ShieldCheck} from 'lucide-react';
 const cash=(n:number)=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(n);
 const days=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 const imageData=async(file:File|undefined)=>{if(!file||!file.type.startsWith('image/'))return '';if(file.size>350000)throw Error('La imagen debe pesar menos de 350 KB.');return await new Promise<string>((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(Error('No se pudo leer la imagen.'));r.readAsDataURL(file);});};
 function Operations({s,sample,view,act,busy}:{s:State;sample:boolean;view:string;act:(a:any)=>Promise<boolean|undefined>;busy:boolean}){
- if(view==='Sucursales')return <LocationManager s={s} act={act} busy={busy}/>;
  const [editor,setEditor]=useState<Barber|Service|null>(null),[copyNotice,setCopyNotice]=useState('');
+ if(view==='Sucursales')return <LocationManager s={s} act={act} busy={busy}/>;
  const bookingPath='/reservar/'+(sample?'demo':s.booking.slug);
  async function save(e:React.FormEvent<HTMLFormElement>,type:string){e.preventDefault();try{const form=new FormData(e.currentTarget),f=Object.fromEntries(form),file=form.get(type==='barber'?'avatarFile':'logoFile');const image=file instanceof File?await imageData(file):'';const ok=await act({...f,type,id:editor?.id,enabled:form.has('enabled'),active:form.has('active'),days:form.getAll('days').map(Number),commission:Number(f.commission),...(type==='barber'?{avatar:image}:{logo:image})});if(ok)setEditor(null)}catch(err){alert(err instanceof Error?err.message:'No se pudo cargar la imagen.')}}
  async function copy(){try{await navigator.clipboard.writeText(location.origin+bookingPath);setCopyNotice('Enlace copiado.')}catch{setCopyNotice('Copiá el enlace desde la vista del cliente.')}}
@@ -34,7 +34,6 @@ export default function OperationsWithSettings(props:{s:State;sample:boolean;vie
  async function saveBenefit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();const value=String(new FormData(e.currentTarget).get('reward')||'').trim();await act({type:'booking-settings',...s.booking,reward:value,slotInterval:s.booking.slotInterval,enabled:s.booking.enabled});}
  return <><Operations {...props}/><AssetEditor s={s} view={view} act={act} busy={busy}/>{view==='Reservas online'&&<><DepositSettings s={s} act={act} busy={busy}/><section className="panel settings-panel ops-spaced"><h2>Frecuencia de los turnos</h2><p>Elegí cada cuánto querés ofrecer un horario en la página de reservas. Esto no modifica la duración de cada servicio.</p><form onSubmit={saveInterval}><label>Ofrecer turnos cada<select name="slotInterval" value={interval} onChange={e=>setInterval(e.target.value)}><option value="10">10 minutos</option><option value="15">15 minutos</option><option value="20">20 minutos</option><option value="30">30 minutos</option><option value="40">40 minutos</option><option value="45">45 minutos</option><option value="60">60 minutos</option><option value="90">90 minutos</option><option value="120">120 minutos</option></select></label><button className="primary" disabled={busy}>Guardar intervalo</button></form></section><section className="panel settings-panel ops-spaced"><h2>Beneficio de fidelización</h2><p>Este texto aparece en la experiencia de reservas y sirve como referencia para el canje de la tarjeta.</p><form onSubmit={saveBenefit}><label>Beneficio ofrecido<textarea name="reward" value={benefit} onChange={e=>setBenefit(e.target.value)} maxLength={160} required rows={3}/></label><button className="primary" disabled={busy}>Guardar beneficio</button></form></section></>}</>;
 }
-
 
 
 

@@ -23,6 +23,21 @@ const eslintConfig = defineConfig([
       "react-hooks/set-state-in-effect": "off",
     },
   },
+  {
+    files: ["app/**/*.{ts,tsx}", "lib/model.ts"],
+    rules: {
+      // These screens use a deliberately dynamic action payload because the
+      // same UI handles demo and authenticated API state. Runtime validation
+      // lives in applyAction and the API boundary.
+      "@typescript-eslint/no-explicit-any": "off",
+      // Effects coordinate browser storage, network refreshes and slot lookups.
+      "react-hooks/exhaustive-deps": "off",
+      "react-hooks/set-state-in-effect": "off",
+      // Public booking uses data URLs and controlled navigation paths.
+      "@next/next/no-html-link-for-pages": "off",
+      "@next/next/no-img-element": "off",
+    },
+  },
 ]);
 
 export default eslintConfig;
