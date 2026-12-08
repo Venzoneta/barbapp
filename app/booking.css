@@ -88,7 +88,7 @@
  .booking-confirmed .booking-content>h2{font-size:27px}
  .booking-confirmed .confirmation-card{margin-top:18px}
 }
-:root[data-theme="dark"] .booking-steps{background:#151515}:root[data-theme="dark"] .booking-steps button.current{background:#00C2B5;color:#151515}
+:root[data-theme="dark"] .booking-steps{background:#151515}:root[data-theme="dark"] .booking-steps button.current{background:transparent;color:#EEE3CC;box-shadow:none}
 
 /* Current Barbapp palette: Marfil Antiguo 60%, Negro Piano 30%, Turquesa Surf 10%. */
 .booking-app{--booking-primary:#151515;--booking-accent:#00C2B5;--booking-cta:#00C2B5;background:#EEE3CC;color:#151515}
