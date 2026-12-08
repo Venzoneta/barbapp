@@ -4,11 +4,11 @@ export type Barber={id:string;name:string;active:boolean;days:number[];start:str
 export type Block={id:string;barberId:string;date:string;start:string;end:string;reason:string};
 export type Appointment={id:string;clientId:string;date:string;time:string;service:string;serviceId?:string;barberId?:string;duration:number;price:number;status:'confirmed'|'done'|'cancelled';payment:string;source?:'online'|'admin';tokenHash?:string;requestId?:string;contact?:{name:string;phone:string;email:string};commissionRate?:number};
 export type Movement={id:string;date:string;kind:'income'|'expense';amount:number;concept:string;method:string;appointmentId?:string;barberId?:string;commission?:number};
-export type BookingSettings={enabled:boolean;slug:string;address:string;description:string;leadMinutes:number;horizonDays:number;cancelHours:number;reward:string};
+export type BookingSettings={enabled:boolean;slug:string;address:string;description:string;leadMinutes:number;horizonDays:number;cancelHours:number;reward:string;slotInterval:number};
 export type State={clients:Client[];appointments:Appointment[];movements:Movement[];settings:{name:string;barber:string;goal:number};team:Barber[];catalog:Service[];blocks:Block[];booking:BookingSettings;audit:{at:string;action:string;summary:string}[]};
 export const services:Service[]=[{id:'corte',name:'Corte clásico',duration:30,price:12000,active:true},{id:'corte-barba',name:'Corte + barba',duration:45,price:17000,active:true},{id:'barba',name:'Perfilado de barba',duration:15,price:7000,active:true}];
 export const defaultBarber=(name='Mi agenda'):Barber=>({id:'main',name,active:true,days:[1,2,3,4,5,6],start:'09:00',end:'21:00',breakStart:'',breakEnd:'',commission:0});
-export const empty=():State=>({clients:[],appointments:[],movements:[],settings:{name:'Mi barbería',barber:'Mi agenda',goal:8},team:[defaultBarber()],catalog:structuredClone(services),blocks:[],booking:{enabled:false,slug:'',address:'',description:'Tu próximo corte, a un turno de distancia.',leadMinutes:60,horizonDays:30,cancelHours:6,reward:'Beneficio a coordinar en la barbería'},audit:[]});
+export const empty=():State=>({clients:[],appointments:[],movements:[],settings:{name:'Mi barbería',barber:'Mi agenda',goal:8},team:[defaultBarber()],catalog:structuredClone(services),blocks:[],booking:{enabled:false,slug:'',address:'',description:'Tu próximo corte, a un turno de distancia.',leadMinutes:60,horizonDays:30,cancelHours:6,reward:'Beneficio a coordinar en la barbería',slotInterval:15},audit:[]});
 export function normalize(input:any):State {const d=empty();return {...d,...input,team:input.team||[defaultBarber(input.settings?.barber)],catalog:input.catalog||structuredClone(services),booking:{...d.booking,...input.booking},blocks:input.blocks||[],audit:input.audit||[]};}
 export const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Argentina/Buenos_Aires',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 export function addDays(date:string,days:number){const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10);}
@@ -32,8 +32,8 @@ export function available(s:State,barberId:string,date:string,time:string,durati
  if(s.blocks.some(v=>v.barberId===barberId&&v.date===date&&start<minutes(v.end)&&end>minutes(v.start)))return false;
  return !s.appointments.some(v=>v.id!==ignoreId&&(v.barberId||'main')===barberId&&v.date===date&&v.status!=='cancelled'&&start<minutes(v.time)+v.duration&&end>minutes(v.time));
 }
-export function slots(s:State,serviceId:string,barberId:string,date:string,ignoreId='',durationOverride?:number){validDate(date);const service=s.catalog.find(v=>v.id===serviceId&&v.active);if(!service)return [];const duration=durationOverride||service.duration,result:string[]=[];for(let m=0;m<1440;m+=15){const t=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');if(available(s,barberId,date,t,duration,ignoreId,true))result.push(t);}return result;}
-export function publicInfo(s:State){return {name:s.settings.name,address:s.booking.address,description:s.booking.description,cancelHours:s.booking.cancelHours,leadMinutes:s.booking.leadMinutes,horizonDays:s.booking.horizonDays,reward:s.booking.reward,goal:s.settings.goal,services:s.catalog.filter(v=>v.active),barbers:s.team.filter(b=>b.active).map(b=>({id:b.id,name:b.name})),timezone:'America/Argentina/Buenos_Aires'};}
+export function slots(s:State,serviceId:string,barberId:string,date:string,ignoreId='',durationOverride?:number){validDate(date);const service=s.catalog.find(v=>v.id===serviceId&&v.active);if(!service)return [];const duration=durationOverride||service.duration,result:string[]=[];for(let m=0;m<1440;m+=s.booking.slotInterval){const t=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');if(available(s,barberId,date,t,duration,ignoreId,true))result.push(t);}return result;}
+export function publicInfo(s:State){return {name:s.settings.name,address:s.booking.address,description:s.booking.description,cancelHours:s.booking.cancelHours,leadMinutes:s.booking.leadMinutes,horizonDays:s.booking.horizonDays,reward:s.booking.reward,slotInterval:s.booking.slotInterval,goal:s.settings.goal,services:s.catalog.filter(v=>v.active),barbers:s.team.filter(b=>b.active).map(b=>({id:b.id,name:b.name})),timezone:'America/Argentina/Buenos_Aires'};}
 function log(s:State,action:string,summary:string){s.audit=[{at:new Date().toISOString(),action,summary},...s.audit].slice(0,100);}
 function checkSize(s:State){if(JSON.stringify(s).length>1500000)fail('Se alcanzó la capacidad de esta versión. Exportá tus datos.');return s;}
 export function applyAction(input:State,a:any):State {
@@ -78,9 +78,9 @@ export function applyAction(input:State,a:any):State {
   s.blocks.push({id:crypto.randomUUID(),barberId:a.barberId,date,start,end,reason:str(a.reason,100)});
  }else if(a.type==='unblock'){s.blocks=s.blocks.filter(b=>b.id!==a.id);
  }else if(a.type==='booking-settings'){
-  const leadMinutes=Number(a.leadMinutes),horizonDays=Number(a.horizonDays),cancelHours=Number(a.cancelHours);
-  if(!Number.isInteger(leadMinutes)||leadMinutes<0||leadMinutes>1440||!Number.isInteger(horizonDays)||horizonDays<1||horizonDays>90||!Number.isInteger(cancelHours)||cancelHours<0||cancelHours>72)fail('Revisá los plazos de reserva y cancelación.');
-  s.booking={...s.booking,enabled:a.enabled===true,address:String(a.address||'').slice(0,200),description:str(a.description,400),reward:str(a.reward,160),leadMinutes,horizonDays,cancelHours};
+  const leadMinutes=Number(a.leadMinutes),horizonDays=Number(a.horizonDays),cancelHours=Number(a.cancelHours),slotInterval=Number(a.slotInterval??s.booking.slotInterval);
+  if(!Number.isInteger(leadMinutes)||leadMinutes<0||leadMinutes>1440||!Number.isInteger(horizonDays)||horizonDays<1||horizonDays>90||!Number.isInteger(cancelHours)||cancelHours<0||cancelHours>72||![5,10,15,20,30,40,45,60,90,120].includes(slotInterval))fail('Revisá los plazos y el intervalo de turnos.');
+  s.booking={...s.booking,enabled:a.enabled===true,address:String(a.address||'').slice(0,200),description:str(a.description,400),reward:str(a.reward,160),leadMinutes,horizonDays,cancelHours,slotInterval};
  }else fail('Acción no válida.');
  log(s,a.type,a.type==='appointment'?'Turno creado':a.type==='complete'?'Turno cobrado':a.type==='cancel'?'Turno cancelado':'Configuración o registro actualizado');return checkSize(s);
 }
