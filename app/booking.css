@@ -121,3 +121,11 @@
 .booking-app .booking-primary{font-weight:700;box-shadow:0 4px 0 #15151530}
 .booking-app .booking-primary:hover{transform:translateY(-1px);box-shadow:0 5px 0 #15151530}
 .booking-app .confirmation-card{box-shadow:0 8px 24px #15151514}
+
+/* The salon logo becomes a subtle, blurred identity layer behind the card content. */
+.shop-story{isolation:isolate}
+.shop-story:after{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,#15151535 0%,#1515159c 52%,#151515f2 100%)}
+.shop-story:before{z-index:1}
+.shop-logo-backdrop{position:absolute;inset:7% 4% 10%;z-index:0;display:grid;place-items:center;opacity:.3;filter:blur(7px);transform:scale(1.12);pointer-events:none}
+.shop-logo-backdrop img{width:82%;height:82%;object-fit:contain;filter:grayscale(1) brightness(1.35);border-radius:28px}
+.shop-story>*:not(.shop-logo-backdrop){position:relative;z-index:2}
