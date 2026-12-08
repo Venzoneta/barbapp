@@ -3,6 +3,7 @@ import {empty, normalize, type State} from './model';
 
 type StudioRow = {data: unknown; version: number};
 type ShopRow = {owner: string};
+export type AuthUserRow = {id: string; email: string; password_hash: string; display_name: string};
 
 let pool: Pool | undefined;
 let schemaReady: Promise<void> | undefined;
@@ -50,14 +51,64 @@ export async function ensureSchema() {
         expires BIGINT NOT NULL,
         count INTEGER NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS auth_users (
+        id TEXT PRIMARY KEY,
+        email TEXT NOT NULL UNIQUE,
+        password_hash TEXT NOT NULL,
+        display_name TEXT NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE TABLE IF NOT EXISTS auth_sessions (
+        token_hash TEXT PRIMARY KEY,
+        owner TEXT NOT NULL REFERENCES auth_users(id) ON DELETE CASCADE,
+        expires BIGINT NOT NULL
+      );
       CREATE INDEX IF NOT EXISTS booking_sessions_expires_idx ON booking_sessions (expires);
       CREATE INDEX IF NOT EXISTS public_limits_expires_idx ON public_limits (expires);
+      CREATE INDEX IF NOT EXISTS auth_sessions_expires_idx ON auth_sessions (expires);
     `);
   })().catch(error => {
     schemaReady = undefined;
     throw error;
   });
   return schemaReady;
+}
+
+export async function findUserByEmail(email: string): Promise<AuthUserRow | null> {
+  await ensureSchema();
+  const result = await query<AuthUserRow>('SELECT id, email, password_hash, display_name FROM auth_users WHERE email = $1', [email]);
+  return result.rows[0] ?? null;
+}
+
+export async function createUser(user: AuthUserRow) {
+  await ensureSchema();
+  await query('INSERT INTO auth_users(id, email, password_hash, display_name) VALUES($1, $2, $3, $4)', [user.id, user.email, user.password_hash, user.display_name]);
+  return user;
+}
+
+export async function createAuthSession(tokenHash: string, owner: string, expires: number) {
+  await ensureSchema();
+  await query('INSERT INTO auth_sessions(token_hash, owner, expires) VALUES($1, $2, $3)', [tokenHash, owner, expires]);
+}
+
+export async function findAuthSession(tokenHash: string) {
+  await ensureSchema();
+  const result = await query<{id: string; email: string; display_name: string; expires: string}>(
+    `SELECT u.id, u.email, u.display_name, s.expires
+     FROM auth_sessions s JOIN auth_users u ON u.id = s.owner
+     WHERE s.token_hash = $1`, [tokenHash],
+  );
+  const row = result.rows[0];
+  if (!row || Number(row.expires) <= Date.now()) {
+    if (row) await deleteAuthSession(tokenHash);
+    return null;
+  }
+  return {userId: row.id, email: row.email, displayName: row.display_name, expires: Number(row.expires)};
+}
+
+export async function deleteAuthSession(tokenHash: string) {
+  await ensureSchema();
+  await query('DELETE FROM auth_sessions WHERE token_hash = $1', [tokenHash]);
 }
 
 export async function getState(owner: string): Promise<State> {

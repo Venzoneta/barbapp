@@ -1,5 +1,8 @@
 import { headers } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { findAuthSession } from "../lib/postgres";
+import { hashSessionToken, SESSION_COOKIE } from "../lib/auth";
 
 export type ChatGPTUser = {
   userId: string;
@@ -23,6 +26,11 @@ export async function getChatGPTUser(): Promise<ChatGPTUser | null> {
   const userId = requestHeaders.get(USER_ID_HEADER);
   const email = requestHeaders.get(USER_EMAIL_HEADER);
   if (!userId || !email) {
+    const token = (await cookies()).get(SESSION_COOKIE)?.value;
+    if (token) {
+      const session = await findAuthSession(hashSessionToken(token));
+      if (session) return {userId: session.userId, displayName: session.displayName, email: session.email, fullName: session.displayName};
+    }
     // Vercel previews do not receive Sites' ChatGPT identity headers. An explicit
     // demo mode keeps the Fortunato workspace usable while real authentication is configured.
     if (process.env.BARBAPP_DEMO_MODE === 'true' && process.env.BARBAPP_DEMO_OWNER_ID) {
