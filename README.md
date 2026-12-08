@@ -1,6 +1,6 @@
 # Barbapp
 
-Aplicación mobile web para gestionar barberías. Fortunato es una demostración en memoria; no modifica los datos reales. Cada cuenta autenticada tiene un espacio independiente guardado en D1.
+Aplicación mobile web para gestionar barberías. Fortunato es una demostración; cada cuenta autenticada tiene un espacio independiente. La rama `main` conserva el despliegue de Sites y la rama `vercel-migration` prepara el mismo producto para Vercel con Postgres.
 
 ## Incluido
 
@@ -26,10 +26,10 @@ El estado de cada barbería se almacena en un documento con versión, comparaci�
 
 `npm run dev` inicia la vista previa. `npm run build` genera el Worker. `npx tsc --noEmit` comprueba tipos. `node --test tests/model.test.mjs` comprueba reglas del negocio. `tests/api.mjs` prueba exclusivamente el Worker local compilado en el puerto 8787, con identidades de prueba: persistencia, aislamiento, rechazo anónimo, protección de origen y cobros concurrentes. No ejecutar contra producción.
 
-Las migraciones están en `drizzle/`. Los datos de prueba se crean únicamente en la base local y no se publican. La publicación utiliza el flujo de Sites. Para configurar notificaciones, copiar `.env.example` como referencia y cargar los valores mediante variables secretas del Site; nunca subir claves al repositorio. Fuentes tipográficas externas: Google Fonts; el diseño tiene fuentes alternativas locales.
+Las migraciones históricas de D1 están en `drizzle/`. Para Vercel, `scripts/migrate-postgres.mjs` crea las tablas de Postgres/Neon y `vercel.json` programa el cron cada 15 minutos. Para configurar notificaciones, copiar `.env.example` como referencia y cargar los valores mediante variables secretas; nunca subir claves al repositorio. Fuentes tipográficas externas: Google Fonts; el diseño tiene fuentes alternativas locales.
 
 ## GitHub y Vercel
 
 El repositorio puede subirse a GitHub como privado. `.gitignore` excluye dependencias, builds, estado local, archivos `.env` y claves. Antes de hacer el primer push, comprobar que solo se publiquen `.env.example` y el código fuente.
 
-La versión actual está preparada para Cloudflare Workers y D1: usa el binding `DB`, el módulo `cloudflare:workers` y un cron de Workers para los avisos. Por eso una importación directa en Vercel no es compatible con la persistencia y las APIs actuales. Para usar Vercel hay que hacer una migración específica a una base compatible (por ejemplo Postgres/Neon), adaptar las rutas de API y reemplazar el cron de Workers por Vercel Cron. Mientras tanto, la publicación funcional continúa en Barbapp Sites.
+La rama `vercel-migration` reemplaza D1 por Postgres/Neon usando `DATABASE_URL`, adapta las rutas de reservas y avisos al runtime Node de Next.js y reemplaza el cron de Workers por Vercel Cron. Antes del primer despliegue, crear una base Neon/Postgres, cargar `DATABASE_URL` y ejecutar `npm run db:migrate:postgres` una vez. También cargar `NOTIFICATIONS_CRON_SECRET`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM`, `RESEND_API_KEY` y `NOTIFICATIONS_FROM_EMAIL` para los avisos reales. La autenticación del panel sigue usando los encabezados de sesión de ChatGPT/Sites; las reservas públicas funcionan de forma independiente. Para una vista previa en Vercel se puede habilitar explícitamente `BARBAPP_DEMO_MODE=true` junto con `BARBAPP_DEMO_OWNER_ID`; esa opción es solo para demo y debe reemplazarse por un proveedor de identidad antes de ofrecer cuentas multi-peluquería en producción.

@@ -1,9 +1,8 @@
-import {env} from 'cloudflare:workers';
 import {publicInfo,slots,bookOnline,manageOnline,bookingSummary,applyAction,syncLocation,type State} from '../../../../lib/model';
 import {getState,mutate,hashToken,limit,json} from '../../../../lib/server';
 import {sendAppointmentNotifications} from '../../../../lib/notifications';
+import {createBookingSession, findShop, getBookingSession} from '../../../../lib/postgres';
 type Context={params:Promise<{slug:string}>};
-async function findShop(slug:string){if(!/^[a-z][a-z0-9-]{2,49}$/.test(slug)||slug==='demo')return null;return env.DB!.prepare('SELECT owner FROM booking_shops WHERE slug=?').bind(slug).first<{owner:string}>();}
 async function tokenHash(req:Request){const token=(req.headers.get('authorization')||'').replace(/^Bearer /,'');return /^[a-f0-9]{64}$/.test(token)?hashToken(token):null;}
 function forLocation(s:State,id?:string){if(!id||id===s.activeLocationId)return s;const next=structuredClone(s);applyAction(next,{type:'switch-location',id});return next;}
 async function persistNotificationLogs(owner:string,logs:State['notifications']){if(!logs.length)return;await mutate(owner,state=>{const ids=new Set(state.notifications.map(v=>v.id));state.notifications=[...logs.filter(v=>!ids.has(v.id)),...state.notifications].slice(0,500);return state;});}
@@ -35,13 +34,13 @@ export async function POST(req:Request,ctx:Context){
    const s=forLocation(await getState(shop.owner),a.locationId);if(!s.booking.enabled)return json({error:'Las reservas online están pausadas.'},410);
    if(!await limit(req,slug,'session',20))return json({error:'Llegaste al límite de intentos. Intentá nuevamente en una hora.'},429);
    const token=(crypto.randomUUID()+crypto.randomUUID()).replaceAll('-',''),hash=await hashToken(token);
-   await env.DB!.prepare('INSERT INTO booking_sessions(hash,owner,expires) VALUES(?,?,?)').bind(hash,shop.owner,Math.floor(Date.now()/1000)+1200).run();return json({token});
+   await createBookingSession(hash,shop.owner,Math.floor(Date.now()/1000)+1200);return json({token});
   }
   const hash=await tokenHash(req);if(!hash)return json({error:'Falta el permiso de reserva. Volvé a iniciar el proceso.'},401);
   if(!await limit(req,slug,'write',80))return json({error:'Demasiados intentos. Probá más tarde.'},429);
   if(a.type==='reserve'){
    const existing=bookingSummary(forLocation(await getState(shop.owner),a.locationId),hash);if(existing)return json({booking:existing});
-   const session=await env.DB!.prepare('SELECT expires FROM booking_sessions WHERE hash=? AND owner=?').bind(hash,shop.owner).first<{expires:number}>();
+   const session=await getBookingSession(hash,shop.owner);
    if(!session||session.expires<Math.floor(Date.now()/1000))return json({error:'La sesión venció. Volvé a elegir un horario.'},401);
    if(a.acceptPolicy!==true)return json({error:'Aceptá las condiciones de reserva.'},400);
    const s=await mutate(shop.owner,state=>{const next=bookOnline(forLocation(state,a.locationId),a,hash);return syncLocation(next)}),ap=s.appointments.find(v=>v.tokenHash===hash);

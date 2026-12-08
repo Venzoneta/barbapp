@@ -22,7 +22,19 @@ export async function getChatGPTUser(): Promise<ChatGPTUser | null> {
   const requestHeaders = await headers();
   const userId = requestHeaders.get(USER_ID_HEADER);
   const email = requestHeaders.get(USER_EMAIL_HEADER);
-  if (!userId || !email) return null;
+  if (!userId || !email) {
+    // Vercel previews do not receive Sites' ChatGPT identity headers. An explicit
+    // demo mode keeps the Fortunato workspace usable while real authentication is configured.
+    if (process.env.BARBAPP_DEMO_MODE === 'true' && process.env.BARBAPP_DEMO_OWNER_ID) {
+      return {
+        userId: process.env.BARBAPP_DEMO_OWNER_ID,
+        displayName: process.env.BARBAPP_DEMO_NAME || 'Fortunato',
+        email: process.env.BARBAPP_DEMO_EMAIL || 'demo@barbapp.local',
+        fullName: process.env.BARBAPP_DEMO_NAME || 'Fortunato',
+      };
+    }
+    return null;
+  }
 
   const encodedFullName = requestHeaders.get(USER_FULL_NAME_HEADER);
   const fullName =

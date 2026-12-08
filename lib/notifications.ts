@@ -1,4 +1,3 @@
-import {env} from 'cloudflare:workers';
 import {addDays,barberName,stamp,today,type Appointment,type NotificationDelivery,type State} from './model';
 
 type NotificationType=NotificationDelivery['type'];
@@ -28,14 +27,14 @@ function template(s:State,a:Appointment,type:NotificationType,manageUrl=''){
 }
 
 async function sendWhatsApp(to:string,body:string){
- const runtime=env as unknown as RuntimeEnv,sid=runtime.TWILIO_ACCOUNT_SID,token=runtime.TWILIO_AUTH_TOKEN,from=runtime.TWILIO_WHATSAPP_FROM;
+ const runtime=process.env as RuntimeEnv,sid=runtime.TWILIO_ACCOUNT_SID,token=runtime.TWILIO_AUTH_TOKEN,from=runtime.TWILIO_WHATSAPP_FROM;
  if(!sid||!token||!from)return {status:'failed' as const,error:'Falta configurar el proveedor de WhatsApp (Twilio).'};
  const params=new URLSearchParams({To:`whatsapp:+${phone(to)}`,From:from.startsWith('whatsapp:')?from:`whatsapp:${from}`,Body:body});
  try{const r=await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`,{method:'POST',headers:{Authorization:'Basic '+btoa(`${sid}:${token}`),'Content-Type':'application/x-www-form-urlencoded'},body:params});if(!r.ok){const detail=await r.text();return {status:'failed' as const,error:`Twilio rechazó el mensaje (${r.status}): ${detail.slice(0,180)}`};}return {status:'sent' as const};}catch(e){return {status:'failed' as const,error:e instanceof Error?e.message:'No se pudo conectar con Twilio.'};}
 }
 
 async function sendEmail(to:string,subject:string,html:string,textBody:string){
- const runtime=env as unknown as RuntimeEnv,key=runtime.RESEND_API_KEY,from=runtime.NOTIFICATIONS_FROM_EMAIL;
+ const runtime=process.env as RuntimeEnv,key=runtime.RESEND_API_KEY,from=runtime.NOTIFICATIONS_FROM_EMAIL;
  if(!key||!from)return {status:'failed' as const,error:'Falta configurar el proveedor de email (Resend).'};
  try{const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify({from,to:[to],subject,html,text:textBody})});if(!r.ok){const detail=await r.text();return {status:'failed' as const,error:`Resend rechazó el mensaje (${r.status}): ${detail.slice(0,180)}`};}return {status:'sent' as const};}catch(e){return {status:'failed' as const,error:e instanceof Error?e.message:'No se pudo conectar con Resend.'};}
 }
