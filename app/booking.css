@@ -176,6 +176,7 @@
 .time-picker .slot-heading h3{font-size:14px;margin-top:3px}
 .time-picker-kicker{display:block;color:#776F62;font-size:11px;line-height:1.2}
 .time-picker .time-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.time-picker .time-options{max-height:280px;overflow-y:auto;align-content:start;padding:2px 3px 2px 0;scrollbar-width:thin}
 .time-picker .time-options button{min-height:42px;padding:10px 6px}
 .time-picker .slots-empty{padding:22px 14px}
 :root[data-theme="dark"] .month-picker,:root[data-theme="dark"] .time-picker{background:#151515;border-color:#514A3D}
@@ -193,7 +194,7 @@
  .month-day{min-height:39px;font-size:14px}
  .month-weekdays,.month-days{gap:4px}
  .time-picker .slot-heading{margin-bottom:11px}
- .time-picker .time-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .time-picker .time-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:250px}
  .time-picker .time-options button{min-height:48px;font-size:14px}
 }
 @media(max-width:380px){

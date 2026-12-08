@@ -12,7 +12,7 @@ function LocationSwitcher({s,act,busy}:{s:State;act:(a:any)=>Promise<boolean|und
 export default function Studio(){
  const [s,setS]=useState<State>(empty()),[sample,setSample]=useState(true),[tab,setTab]=useState('Resumen'),[date,setDate]=useState(today()),[query,setQuery]=useState(''),[modal,setModal]=useState<any>(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[error,setError]=useState(''),[loaded,setLoaded]=useState(false),[mobile,setMobile]=useState(false),[range,setRange]=useState('month'),[staffFilter,setStaffFilter]=useState('all'),[agendaView,setAgendaView]=useState<'day'|'week'|'month'>('day');
  const services=s.catalog.filter(v=>v.active);
- const DEMO_KEY='barbapp-demo-v2';
+  const DEMO_KEY='barbapp-demo-v3';
  const dialog=useRef<HTMLDialogElement>(null);const [service,setService]=useState(initialServices[0].name);
  useEffect(()=>{let state=demo();try{const saved=sessionStorage.getItem(DEMO_KEY);if(saved)state=normalize(JSON.parse(saved));}catch{}setS(state);setLoaded(true);},[]);
  useEffect(()=>{if(sample||busy)return;let alive=true;const refresh=async()=>{if(document.hidden)return;try{const r=await fetch('/api/studio');if(r.ok){const data=await r.json() as State;if(alive)setS(normalize(data));}}catch{}};const id=setInterval(refresh,30000);window.addEventListener('focus',refresh);return()=>{alive=false;clearInterval(id);window.removeEventListener('focus',refresh)};},[sample,busy]);

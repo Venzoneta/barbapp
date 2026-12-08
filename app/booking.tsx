@@ -12,7 +12,7 @@ const monthStart=(d:string)=>d.slice(0,7)+'-01';
 const shiftMonth=(d:string,amount:number)=>{const value=new Date(d+'T12:00:00');value.setMonth(value.getMonth()+amount);return value.toISOString().slice(0,7)+'-01';};
 const calendarDays=(month:string)=>{const first=new Date(month+'T12:00:00');const offset=first.getDay();const count=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();const total=Math.ceil((offset+count)/7)*7;return Array.from({length:total},(_,index)=>index<offset||index>=offset+count?'':`${month.slice(0,8)}${String(index-offset+1).padStart(2,'0')}`);};
 const weekLabels=Array.from({length:7},(_,index)=>new Intl.DateTimeFormat('es-AR',{weekday:'short'}).format(new Date(`2024-01-${String(7+index).padStart(2,'0')}T12:00:00`)).replace('.',''));
-const DEMO_KEY='barbapp-demo-v2';
+const DEMO_KEY='barbapp-demo-v3';
 function formatPhone(value:string){const digits=value.replace(/\D/g,'').slice(0,15);if(!digits)return '';if(digits.startsWith('54')){const rest=digits.slice(2);if(rest.startsWith('9')){const area=rest.slice(1,3),number=rest.slice(3);return '+54 9 '+area+(number?' '+number.slice(0,4)+(number.length>4?' '+number.slice(4):''):'');}return '+54 '+rest.slice(0,3)+(rest.length>3?' '+rest.slice(3):'');}return digits.length>4?digits.slice(0,4)+' '+digits.slice(4):digits;}
 function handlePhoneInput(e:{currentTarget:HTMLInputElement}){e.currentTarget.value=formatPhone(e.currentTarget.value);}
 export default function Booking({slug}:{slug:string}){
