@@ -25,6 +25,12 @@ const worker = {
     }
     return runWithConnectorBinding(binding, () => handler.fetch(request, env, ctx));
   },
+  async scheduled(_controller:ScheduledController, env:Cloudflare.Env, ctx:ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
+    const secret=(env as unknown as {NOTIFICATIONS_CRON_SECRET?:string}).NOTIFICATIONS_CRON_SECRET;
+    if(!secret)return;
+    const request=new Request('https://barbapp.internal/api/notifications',{method:'POST',headers:{Authorization:`Bearer ${secret}`}});
+    ctx.waitUntil(runWithConnectorBinding(ctx.props?.CONNECTORS,()=>handler.fetch(request,env,ctx)));
+  },
 };
 
 export default worker;
