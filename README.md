@@ -18,6 +18,7 @@ Aplicación mobile web para gestionar barberías. Fortunato es una demostración
 - Registro e inicio de sesión por peluquería, sesiones persistentes y cierre de sesión.
 - Modo oscuro persistente en el panel y en la experiencia de reserva pública.
 - Recorrido separado para clientes (`/reservar/[slug]`) y dueños (`/panel`); la raíz ofrece una entrada simple para elegir cada recorrido.
+- La reserva pública está optimizada mobile-first: acciones grandes, selección de horarios táctil, encabezado compacto y menos contenido secundario en pantallas pequeñas.
 
 ## Límites de esta versión
 
