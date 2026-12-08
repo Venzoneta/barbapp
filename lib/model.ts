@@ -65,7 +65,7 @@ export function applyAction(input:State,a:any):State {
   const c=s.clients.find(v=>v.id===ap.clientId)!;c.visits++;if(!c.lastVisit||ap.date>c.lastVisit)c.lastVisit=ap.date;
   s.movements.push({id:crypto.randomUUID(),date:ap.date,kind:'income',amount:ap.price,concept:ap.service+' · '+c.name,method:ap.payment,appointmentId:ap.id,barberId:ap.barberId||'main',commission:Math.round(ap.price*ap.commissionRate)/100});
  }else if(a.type==='cancel'||a.type==='no-show'){
-  const ap=s.appointments.find(v=>v.id===a.id);if(!ap||ap.status!=='confirmed')fail('Solo se pueden cancelar turnos pendientes.');ap.status='cancelled';
+  const ap=s.appointments.find(v=>v.id===a.id);if(!ap||ap.status!=='confirmed')fail(a.type==='no-show'?'Solo se pueden marcar ausencias de turnos pendientes.':'Solo se pueden cancelar turnos pendientes.');ap.status='cancelled';
   if(a.type==='no-show')ap.status='no_show';
  }else if(a.type==='movement'){
   if(!['income','expense'].includes(a.kind))fail('Elegí el tipo de movimiento.');const value=amount(a.amount);if(value<=0)fail('El importe debe ser mayor a cero.');s.movements.push({id:crypto.randomUUID(),date:validDate(a.date),kind:a.kind,amount:value,concept:str(a.concept,200),method:method(a.method)});
