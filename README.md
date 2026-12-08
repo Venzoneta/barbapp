@@ -27,3 +27,9 @@ El estado de cada barbería se almacena en un documento con versión, comparaci�
 `npm run dev` inicia la vista previa. `npm run build` genera el Worker. `npx tsc --noEmit` comprueba tipos. `node --test tests/model.test.mjs` comprueba reglas del negocio. `tests/api.mjs` prueba exclusivamente el Worker local compilado en el puerto 8787, con identidades de prueba: persistencia, aislamiento, rechazo anónimo, protección de origen y cobros concurrentes. No ejecutar contra producción.
 
 Las migraciones están en `drizzle/`. Los datos de prueba se crean únicamente en la base local y no se publican. La publicación utiliza el flujo de Sites. Para configurar notificaciones, copiar `.env.example` como referencia y cargar los valores mediante variables secretas del Site; nunca subir claves al repositorio. Fuentes tipográficas externas: Google Fonts; el diseño tiene fuentes alternativas locales.
+
+## GitHub y Vercel
+
+El repositorio puede subirse a GitHub como privado. `.gitignore` excluye dependencias, builds, estado local, archivos `.env` y claves. Antes de hacer el primer push, comprobar que solo se publiquen `.env.example` y el código fuente.
+
+La versión actual está preparada para Cloudflare Workers y D1: usa el binding `DB`, el módulo `cloudflare:workers` y un cron de Workers para los avisos. Por eso una importación directa en Vercel no es compatible con la persistencia y las APIs actuales. Para usar Vercel hay que hacer una migración específica a una base compatible (por ejemplo Postgres/Neon), adaptar las rutas de API y reemplazar el cron de Workers por Vercel Cron. Mientras tanto, la publicación funcional continúa en Barbapp Sites.
