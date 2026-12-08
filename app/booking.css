@@ -7,6 +7,7 @@
 .booking-app{--booking-primary:#151515;--booking-accent:#00C2B5;--booking-cta:#00C2B5}.booking-app .booking-brand>svg{background:var(--booking-primary);color:var(--booking-accent)}.booking-app .shop-story{background:var(--booking-primary)}.booking-app .booking-kicker,.booking-app .shop-story .booking-kicker{color:var(--booking-accent)}.booking-app .booking-primary{background:var(--booking-cta);color:#151515}.booking-app .booking-primary:hover{filter:brightness(1.12)}.booking-app .time-options button.selected{background:var(--booking-primary);border-color:var(--booking-primary)}.booking-app .booking-steps .current>span{background:var(--booking-accent);border-color:var(--booking-accent)}
 :root[data-theme="dark"] .booking-app{background:#151515;color:#EEE3CC}
 :root[data-theme="dark"] .booking-app .booking-header{border-color:#514A3D}
+:root[data-theme="dark"] .booking-app .booking-header .theme-toggle{background:#151515;color:#EEE3CC;border-color:#514A3D}
 :root[data-theme="dark"] .booking-app .booking-brand{color:#EEE3CC}
 :root[data-theme="dark"] .booking-app .booking-brand>span{color:#D3C4A6;border-color:#514A3D}
 :root[data-theme="dark"] .booking-app .owner-link{color:#D3C4A6}
@@ -38,6 +39,7 @@
 :root[data-theme="dark"] .booking-app .booking-summary,
 :root[data-theme="dark"] .booking-app .booking-footer{border-color:#514A3D}
 :root[data-theme="dark"] .booking-app .booking-secondary{color:#EEE3CC}
+:root[data-theme="dark"] .booking-app .shop-story{background:#24211C;border:1px solid #514A3D;box-shadow:0 12px 36px #00000030}
 :root[data-theme="dark"] .booking-app .booking-check{color:#D3C4A6}
 :root[data-theme="dark"] .booking-app .booking-error{background:#3a2927;border-color:#624038;color:#efb5a5}
 :root[data-theme="dark"] .booking-app .booking-notice{background:#151515;color:#00C2B5}
