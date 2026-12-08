@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import {today,addDays} from '../lib/model.ts';
+const root='http://127.0.0.1:8787',slug='test-booking-'+Date.now(),owner='booking-owner-'+Date.now();
+const adminHeaders={'Content-Type':'application/json',Origin:root,'oai-authenticated-user-id':owner,'oai-authenticated-user-email':'local@example.com'};
+const publicHeaders={'Content-Type':'application/json',Origin:root};
+async function post(path,body,headers=publicHeaders){const r=await fetch(root+path,{method:'POST',headers,body:JSON.stringify(body)});return {status:r.status,data:await r.json()}}
+const config={type:'booking-settings',enabled:true,slug,address:'Dirección de prueba',description:'Barbería de prueba local',reward:'Descuento',leadMinutes:60,horizonDays:30,cancelHours:6};
+let r=await post('/api/studio',config,adminHeaders);assert.equal(r.status,200,JSON.stringify(r.data));
+r=await post('/api/studio',{type:'barber',id:'main',name:'Barbero',days:[0,1,2,3,4,5,6],start:'09:00',end:'21:00',breakStart:'12:00',breakEnd:'13:00',commission:40,active:true},adminHeaders);assert.equal(r.status,200);
+const path='/api/reservas/'+slug,date=addDays(today(),2),body={type:'reserve',serviceId:'corte',barberId:'main',date,time:'10:00',name:'Prueba anónima',phone:'+5491112345678',email:'test@example.com',acceptPolicy:true,price:1};
+const info=await(await fetch(root+path)).json();assert.equal('clients' in info,false);assert.equal('owner' in info,false);assert.equal(info.services[0].price,12000);
+const availability=await(await fetch(root+path+'?op=slots&service=corte&barber=main&date='+date)).json();assert.ok(availability.slots.includes('10:00'));assert.ok(!availability.slots.includes('12:00'));
+assert.equal((await post(path,body)).status,401);
+const session1=await post(path,{type:'session'}),session2=await post(path,{type:'session'});assert.equal(session1.status,200);assert.equal(session2.status,200);
+const h1={...publicHeaders,Authorization:'Bearer '+session1.data.token},h2={...publicHeaders,Authorization:'Bearer '+session2.data.token};
+const results=await Promise.all([post(path,body,h1),post(path,body,h2)]);assert.equal(results.filter(r=>r.status===200).length,1);const winner=results[0].status===200?h1:h2,loser=results[0].status===200?h2:h1;
+const success=results.find(r=>r.status===200).data.booking;assert.equal(success.price,12000);assert.equal('phone' in success,false);assert.equal('tokenHash' in success,false);
+const retry=await post(path,body,winner);assert.equal(retry.status,200);assert.equal(retry.data.booking.id,success.id);
+const privateState=await(await fetch(root+'/api/studio',{headers:adminHeaders})).json();assert.equal(privateState.appointments.length,1);assert.equal(privateState.clients.length,1);
+assert.equal((await fetch(root+path+'?op=manage',{headers:loser})).status,404);
+r=await post(path,{type:'reschedule',date,time:'11:00',barberId:'main'},winner);assert.equal(r.status,200);assert.equal(r.data.booking.time,'11:00');
+r=await post(path,{type:'cancel'},winner);assert.equal(r.status,200);assert.equal(r.data.booking.status,'cancelled');
+r=await post('/api/studio',config,{...adminHeaders,'oai-authenticated-user-id':'another-owner'});assert.equal(r.status,409);
+const other=await(await fetch(root+'/api/studio',{headers:{...adminHeaders,'oai-authenticated-user-id':'another-owner'}})).json();assert.equal(other.appointments.length,0);
+assert.equal((await fetch(root+'/api/studio')).status,401);
+assert.equal((await post(path,{type:'session'},{...publicHeaders,Origin:'https://example.com'})).status,403);
+r=await post('/api/studio',{...config,enabled:false},adminHeaders);assert.equal(r.status,200);assert.equal((await fetch(root+path)).status,410);assert.equal((await fetch(root+path+'?op=manage',{headers:winner})).status,200);
+console.log('PASS: anonymous booking, no private leaks, prices, simultaneous slot race, idempotency, secure management, reschedule, cancel, pause, tenant isolation, origin protection. Local test only.');
