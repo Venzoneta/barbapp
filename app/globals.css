@@ -106,3 +106,29 @@ button:focus-visible,a:focus-visible{outline-color:#FF5C34}
 .sidebar .shop small,.sidebar .nav-label,.sidebar nav button,.sidebar .settings-nav,.sidebar .profile small{color:#EEE3CC}.sidebar nav button.active{background:#00C2B5;color:#151515}.sidebar nav b{background:#EEE3CC;color:#151515}.sidebar .mini-promo{background:#EEE3CC;color:#151515}.sidebar .mini-promo span{color:#151515}.sidebar .profile{border-color:#EEE3CC66}
 .topbar,.panel,.metric,.secondary,.subtle,.search,dialog{background:#EEE3CC}.metric.accent{background:#EEE3CC;border-color:#00C2B5;color:#151515}.info-strip,.integration-banner{background:#EEE3CC;border-color:#D3C4A6}.primary,.landing-primary{background:#00C2B5;color:#151515}.primary:hover,.landing-primary:hover{background:#00A99E;color:#151515}.landing-card,.landing-card-icon{background:#EEE3CC}.landing-card-icon{color:#151515;border-color:#D3C4A6}.landing-hero h1 em{color:#151515}button:focus-visible,a:focus-visible{outline-color:#00C2B5}
 :root[data-theme="dark"] .sidebar{background:#151515;color:#EEE3CC;border-color:#151515}:root[data-theme="dark"] .sidebar .mini-promo{background:#EEE3CC;color:#151515}
+
+/* Visual polish for the three-color system: contrast comes from structure, borders and depth. */
+.demo-banner,.chip,.list-head,.agenda-footer,.round-icon,.movement-icon,.counter,.segmented,.message-preview{background:#EEE3CC;border-color:#D3C4A6}
+.demo-banner.real{background:#EEE3CC;color:#151515}
+.date-controls>.icon-button,.secondary,.subtle,.search{background:#EEE3CC;border-color:#D3C4A6}
+.panel,.metric,.client-card,.settings-panel,.reminders-card{box-shadow:0 8px 24px #1515150d}
+.panel-heading{border-bottom:1px solid #D3C4A6}
+.appointment{border-color:#D3C4A6}
+.progress{background:#D3C4A6}.progress i{background:#00C2B5}
+.badge.confirmed,.badge.done,.badge.pending,.badge.cancelled{background:#EEE3CC;color:#151515;border:1px solid #D3C4A6}
+.loyalty-feature,.loyalty-card{background:#151515;color:#EEE3CC}
+.loyalty-feature .feature-top,.loyalty-bottom button{color:#00C2B5}
+.reminders-card .text-button,.text-button{color:#151515}.text-button span{background:#00C2B5;color:#151515}
+.primary,.landing-primary{font-weight:700;box-shadow:0 4px 0 #15151524}
+.primary:hover,.landing-primary:hover{transform:translateY(-1px);box-shadow:0 5px 0 #15151524}
+.segmented button.selected{background:#00C2B5;color:#151515;box-shadow:none}
+
+.booking-app .booking-steps{border-color:#D3C4A6}
+.booking-app .service-option,.booking-app .barber-options button,.booking-app .time-options button{box-shadow:0 3px 0 #15151512}
+.booking-app .service-option.selected,.booking-app .barber-options .selected{box-shadow:0 3px 0 #15151530}
+.booking-app .booking-primary{font-weight:700;box-shadow:0 4px 0 #15151530}
+.booking-app .booking-primary:hover{transform:translateY(-1px);box-shadow:0 5px 0 #15151530}
+.booking-app .confirmation-card{box-shadow:0 8px 24px #15151514}
+:root[data-theme="dark"] .topbar,:root[data-theme="dark"] .panel,:root[data-theme="dark"] .metric,:root[data-theme="dark"] .secondary,:root[data-theme="dark"] .subtle,:root[data-theme="dark"] .search,:root[data-theme="dark"] dialog{background:#151515;color:#EEE3CC;border-color:#514A3D}
+:root[data-theme="dark"] .demo-banner,:root[data-theme="dark"] .chip,:root[data-theme="dark"] .list-head,:root[data-theme="dark"] .agenda-footer,:root[data-theme="dark"] .round-icon,:root[data-theme="dark"] .movement-icon,:root[data-theme="dark"] .counter,:root[data-theme="dark"] .segmented,:root[data-theme="dark"] .message-preview{background:#24211C;color:#EEE3CC;border-color:#514A3D}
+:root[data-theme="dark"] .text-button,:root[data-theme="dark"] .reminders-card .text-button{color:#00C2B5}

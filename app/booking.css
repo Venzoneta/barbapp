@@ -75,3 +75,10 @@
 :root[data-theme="dark"] .booking-app .service-option,:root[data-theme="dark"] .booking-app .barber-options button,:root[data-theme="dark"] .booking-app .time-options button,:root[data-theme="dark"] .booking-app .confirmation-card{background:#151515;border-color:#514A3D;color:#EEE3CC}
 :root[data-theme="dark"] .booking-app .service-option:hover,:root[data-theme="dark"] .booking-app .service-option.selected,:root[data-theme="dark"] .booking-app .barber-options .selected{background:#00C2B5;border-color:#00C2B5;color:#151515}
 :root[data-theme="dark"] .booking-app .booking-secondary{background:#151515;border-color:#00C2B5;color:#EEE3CC}
+
+.booking-app .booking-steps{border-color:#D3C4A6}
+.booking-app .service-option,.booking-app .barber-options button,.booking-app .time-options button{box-shadow:0 3px 0 #15151512}
+.booking-app .service-option.selected,.booking-app .barber-options .selected{box-shadow:0 3px 0 #15151530}
+.booking-app .booking-primary{font-weight:700;box-shadow:0 4px 0 #15151530}
+.booking-app .booking-primary:hover{transform:translateY(-1px);box-shadow:0 5px 0 #15151530}
+.booking-app .confirmation-card{box-shadow:0 8px 24px #15151514}
