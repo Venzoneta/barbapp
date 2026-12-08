@@ -129,3 +129,27 @@
 .shop-logo-backdrop{position:absolute;inset:7% 4% 10%;z-index:0;display:grid;place-items:center;opacity:.3;filter:blur(7px);transform:scale(1.12);pointer-events:none}
 .shop-logo-backdrop img{width:82%;height:82%;object-fit:contain;filter:grayscale(1) brightness(1.35);border-radius:28px}
 .shop-story>*:not(.shop-logo-backdrop){position:relative;z-index:2}
+
+/* Compact week calendar for the mobile-first booking flow. */
+.week-picker{border:1px solid #D3C4A6;border-radius:14px;background:#EEE3CC;padding:14px 16px;margin-bottom:28px}
+.week-picker-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.week-picker-head strong{font:700 15px Manrope,sans-serif;color:#151515;text-transform:none}
+.week-picker-head button{width:34px;height:34px;display:grid;place-items:center;border-radius:8px;color:#151515}
+.week-picker-head button:hover:not(:disabled){background:#D3C4A6}
+.week-picker-head button:disabled{opacity:.28}
+.week-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.week-day{min-width:0;display:grid;justify-items:center;gap:8px;padding:8px 3px 9px;border:1px solid transparent;border-radius:9px;color:#665F53}
+.week-day span{font-size:11px;text-transform:capitalize}
+.week-day strong{font-size:15px;color:#151515}
+.week-day:hover:not(:disabled){border-color:#00C2B5}
+.week-day.selected{background:#00C2B5;border-color:#00C2B5;color:#151515}
+.week-day.selected strong{color:#151515}
+.week-day:disabled{opacity:.32;cursor:not-allowed}
+:root[data-theme="dark"] .week-picker{background:#151515;border-color:#514A3D}
+:root[data-theme="dark"] .week-picker-head strong{color:#EEE3CC}
+:root[data-theme="dark"] .week-picker-head button{color:#EEE3CC}
+:root[data-theme="dark"] .week-picker-head button:hover:not(:disabled){background:#24211C}
+:root[data-theme="dark"] .week-day{color:#D3C4A6}
+:root[data-theme="dark"] .week-day strong{color:#EEE3CC}
+:root[data-theme="dark"] .week-day.selected{background:#00C2B5;border-color:#00C2B5;color:#151515}
+:root[data-theme="dark"] .week-day.selected strong{color:#151515}
