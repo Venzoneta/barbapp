@@ -1,2 +1,7 @@
-import Studio from './studio';
-export default function Page() { return <Studio/>; }
+import {ArrowRight,CalendarDays,Scissors,ShieldCheck,Store} from 'lucide-react';
+import ThemeToggle from './theme-toggle';
+import './landing.css';
+
+export default function Page() {
+  return <main className="landing-page"><header className="landing-header"><a className="landing-brand" href="/"><span><Scissors size={21}/></span>barbapp</a><ThemeToggle compact/></header><section className="landing-hero"><p className="landing-kicker">TURNOS SIN VUELTAS</p><h1>Tu próximo corte<br/><em>empieza acá.</em></h1><p className="landing-lead">Elegí tu barbería, encontrá un horario y reservá en menos de un minuto.</p><a className="landing-primary" href="/reservar/demo"><CalendarDays size={19}/>Reservar un turno<ArrowRight size={18}/></a></section><section className="landing-cards"><a className="landing-card landing-booking" href="/reservar/demo"><div className="landing-card-icon"><CalendarDays size={22}/></div><div><p className="landing-card-kicker">SOY CLIENTE</p><h2>Quiero sacar un turno</h2><p>Reservá para Fortunato sin crear una cuenta.</p></div><ArrowRight size={20}/></a><a className="landing-card" href="/auth?returnTo=/panel"><div className="landing-card-icon"><Store size={22}/></div><div><p className="landing-card-kicker">SOY DUEÑO</p><h2>Gestionar mi peluquería</h2><p>Entrá a tu panel de agenda, clientes y caja.</p></div><ArrowRight size={20}/></a></section><p className="landing-trust"><ShieldCheck size={16}/> Reservá sin registrarte · Confirmación inmediata</p></main>;
+}
