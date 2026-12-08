@@ -28,3 +28,4 @@
 [data-theme="dark"] form input,[data-theme="dark"] form select,[data-theme="dark"] form textarea{background:var(--input);color:var(--ink);border-color:#3a4643}[data-theme="dark"] .auth-tabs{background:#242c2a}[data-theme="dark"] .auth-tabs button.selected{background:#303a36;color:#eff6e9}
 [data-theme="dark"] .badge.confirmed{background:#253344;color:#afc6e5}[data-theme="dark"] .badge.done{background:#29402a;color:#bde29d}[data-theme="dark"] .badge.pending{background:#433b26;color:#e5cb83}[data-theme="dark"] .badge.cancelled{background:#3f2d2d;color:#e5aaaa}
 [data-theme="dark"] .empty h3{color:#dbe8dc}[data-theme="dark"] .empty p,[data-theme="dark"] .appointment-info>span,[data-theme="dark"] .time small{color:#9eaaa5}
+.color-row input[type="color"]{height:46px;padding:4px;cursor:pointer}.color-row label{min-width:0}
