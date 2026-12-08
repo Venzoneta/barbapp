@@ -5,11 +5,17 @@ export type Block={id:string;barberId:string;date:string;start:string;end:string
 export type Appointment={id:string;clientId:string;date:string;time:string;service:string;serviceId?:string;barberId?:string;duration:number;price:number;status:'confirmed'|'done'|'cancelled';payment:string;source?:'online'|'admin';tokenHash?:string;requestId?:string;contact?:{name:string;phone:string;email:string};commissionRate?:number};
 export type Movement={id:string;date:string;kind:'income'|'expense';amount:number;concept:string;method:string;appointmentId?:string;barberId?:string;commission?:number};
 export type BookingSettings={enabled:boolean;slug:string;address:string;description:string;leadMinutes:number;horizonDays:number;cancelHours:number;reward:string;slotInterval:number};
-export type State={clients:Client[];appointments:Appointment[];movements:Movement[];settings:{name:string;barber:string;goal:number;logo?:string};team:Barber[];catalog:Service[];blocks:Block[];booking:BookingSettings;audit:{at:string;action:string;summary:string}[]};
+export type LocationData={clients:Client[];appointments:Appointment[];movements:Movement[];settings:{name:string;barber:string;goal:number;logo?:string};team:Barber[];catalog:Service[];blocks:Block[];booking:BookingSettings;audit:{at:string;action:string;summary:string}[]};
+export type Location={id:string;name:string;address:string;active:boolean;data:LocationData};
+export type State=LocationData&{activeLocationId:string;locations:Location[]};
 export const services:Service[]=[{id:'corte',name:'Corte clásico',duration:30,price:12000,active:true},{id:'corte-barba',name:'Corte + barba',duration:45,price:17000,active:true},{id:'barba',name:'Perfilado de barba',duration:15,price:7000,active:true}];
 export const defaultBarber=(name='Mi agenda'):Barber=>({id:'main',name,active:true,days:[1,2,3,4,5,6],start:'09:00',end:'21:00',breakStart:'',breakEnd:'',commission:0});
-export const empty=():State=>({clients:[],appointments:[],movements:[],settings:{name:'Mi barbería',barber:'Mi agenda',goal:8,logo:''},team:[defaultBarber()],catalog:structuredClone(services),blocks:[],booking:{enabled:false,slug:'',address:'',description:'Tu próximo corte, a un turno de distancia.',leadMinutes:60,horizonDays:30,cancelHours:6,reward:'Beneficio a coordinar en la barbería',slotInterval:15},audit:[]});
-export function normalize(input:any):State {const d=empty();return {...d,...input,team:input.team||[defaultBarber(input.settings?.barber)],catalog:input.catalog||structuredClone(services),booking:{...d.booking,...input.booking},blocks:input.blocks||[],audit:input.audit||[]};}
+export const emptyData=():LocationData=>({clients:[],appointments:[],movements:[],settings:{name:'Mi barbería',barber:'Mi agenda',goal:8,logo:''},team:[defaultBarber()],catalog:structuredClone(services),blocks:[],booking:{enabled:false,slug:'',address:'',description:'Tu próximo corte, a un turno de distancia.',leadMinutes:60,horizonDays:30,cancelHours:6,reward:'Beneficio a coordinar en la barbería',slotInterval:15},audit:[]});
+export const empty=():State=>({...emptyData(),activeLocationId:'main',locations:[]});
+const locationData=(v:any):LocationData=>{const d=emptyData();const settings={...d.settings,...v?.settings};const team=v?.team||[{...d.team[0],name:settings.barber||d.team[0].name}];return {...d,...v,settings,team,catalog:v?.catalog||d.catalog,booking:{...d.booking,...v?.booking},blocks:v?.blocks||[],audit:v?.audit||[]};};
+const snapshot=(s:State):LocationData=>({clients:s.clients,appointments:s.appointments,movements:s.movements,settings:s.settings,team:s.team,catalog:s.catalog,blocks:s.blocks,booking:s.booking,audit:s.audit});
+const syncLocation=(s:State)=>{const i=s.locations.findIndex(v=>v.id===s.activeLocationId);if(i>=0)s.locations[i].data=snapshot(s);return s;};
+export function normalize(input:any):State {const d=emptyData();if(Array.isArray(input?.locations)&&input.locations.length){const locations=input.locations.map((v:any)=>({...v,data:locationData(v.data)}));const active=input.activeLocationId||locations[0].id;const current=locations.find((v:any)=>v.id===active)||locations[0];return {...d,...input,...current.data,settings:{...d.settings,...current.data.settings},booking:{...d.booking,...current.data.booking},activeLocationId:current.id,locations};}const legacy=locationData(input);return {...legacy,activeLocationId:'main',locations:[{id:'main',name:legacy.settings.name,address:legacy.booking.address,active:true,data:legacy}]};}
 export const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Argentina/Buenos_Aires',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 export function addDays(date:string,days:number){const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10);}
 export function daysSince(date:string|null){return date?Math.floor((Date.parse(today()+'T12:00:00Z')-Date.parse(date+'T12:00:00Z'))/86400000):0;}
@@ -38,7 +44,11 @@ function log(s:State,action:string,summary:string){s.audit=[{at:new Date().toISO
 function checkSize(s:State){if(JSON.stringify(s).length>1500000)fail('Se alcanzó la capacidad de esta versión. Exportá tus datos.');return s;}
 export function applyAction(input:State,a:any):State {
  const s=normalize(structuredClone(input));
- if(a.type==='client'||a.type==='edit-client'){
+ if(a.type==='switch-location'){
+  syncLocation(s);const next=s.locations.find(v=>v.id===a.id);if(!next)fail('Sucursal no encontrada.');Object.assign(s,next.data,{activeLocationId:next.id});return checkSize(s);
+ }else if(a.type==='location'){
+  syncLocation(s);const name=str(a.name,80),address=String(a.address||'').slice(0,200),id=a.id||crypto.randomUUID();if(s.locations.some(v=>v.id===id))fail('Esta sucursal ya existe.');if(s.locations.length>=50)fail('El máximo es de 50 sucursales.');const data=emptyData();data.settings.name=name;data.booking.address=address;s.locations.push({id,name,address,active:true,data});
+ }else if(a.type==='client'||a.type==='edit-client'){
   const c=contact(a);if(a.type==='client')s.clients.push({...c,id:crypto.randomUUID(),notes:String(a.notes||'').slice(0,600),consent:a.consent===true,visits:0,redeemed:0,lastVisit:null});
   else{const old=s.clients.find(v=>v.id===a.id);if(!old)fail('Cliente no encontrado.');Object.assign(old,c,{notes:String(a.notes||'').slice(0,600),consent:a.consent===true});}
  }else if(a.type==='appointment'||a.type==='reschedule'){
@@ -82,7 +92,7 @@ export function applyAction(input:State,a:any):State {
   if(!Number.isInteger(leadMinutes)||leadMinutes<0||leadMinutes>1440||!Number.isInteger(horizonDays)||horizonDays<1||horizonDays>90||!Number.isInteger(cancelHours)||cancelHours<0||cancelHours>72||![5,10,15,20,30,40,45,60,90,120].includes(slotInterval))fail('Revisá los plazos y el intervalo de turnos.');
   s.booking={...s.booking,enabled:a.enabled===true,address:String(a.address||'').slice(0,200),description:str(a.description,400),reward:str(a.reward,160),leadMinutes,horizonDays,cancelHours,slotInterval};
  }else fail('Acción no válida.');
- log(s,a.type,a.type==='appointment'?'Turno creado':a.type==='complete'?'Turno cobrado':a.type==='cancel'?'Turno cancelado':'Configuración o registro actualizado');return checkSize(s);
+ log(s,a.type,a.type==='appointment'?'Turno creado':a.type==='complete'?'Turno cobrado':a.type==='cancel'?'Turno cancelado':a.type==='location'?'Sucursal creada':'Configuración o registro actualizado');syncLocation(s);return checkSize(s);
 }
 export function bookOnline(input:State,a:any,hash:string):State {
  const s=normalize(structuredClone(input));const existing=s.appointments.find(v=>v.tokenHash===hash);if(existing)return s;
