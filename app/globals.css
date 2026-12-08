@@ -64,7 +64,7 @@ nav button.active{background:var(--soft);color:var(--dark)}
 :root[data-theme="dark"] .booking-app .service-option:hover,:root[data-theme="dark"] .booking-app .service-option.selected,:root[data-theme="dark"] .booking-app .barber-options .selected{background:#3D2831;border-color:#00C2B5}
 :root[data-theme="dark"] .booking-app .booking-secondary{background:#3D2831;border-color:#6E5962;color:#EEE3CC}
 
-/* Brand ratio: Cloud Dancer is the base; Teal defines structural sections; Persimmon is reserved for accents and actions. */
+/* Brand ratio: Marfil Antiguo is the base; Negro Piano defines structure; Turquesa Surf is reserved for accents and actions. */
 .sidebar{background:#151515;color:#EEE3CC;border-color:#151515}
 .sidebar .brand{color:#EEE3CC}
 .sidebar .brand-icon{background:#EEE3CC;color:#151515}
@@ -104,7 +104,7 @@ button:focus-visible,a:focus-visible{outline-color:#00C2B5}
 .sidebar{background:#151515;color:#EEE3CC;border-color:#151515}
 .sidebar .brand{color:#EEE3CC}.sidebar .brand-icon{background:#EEE3CC;color:#151515}.sidebar .shop{border-color:#EEE3CC66}.sidebar .shop-icon{background:#EEE3CC;color:#151515}
 .sidebar .shop small,.sidebar .nav-label,.sidebar nav button,.sidebar .settings-nav,.sidebar .profile small{color:#EEE3CC}.sidebar nav button.active{background:#00C2B5;color:#151515}.sidebar nav b{background:#EEE3CC;color:#151515}.sidebar .mini-promo{background:#EEE3CC;color:#151515}.sidebar .mini-promo span{color:#151515}.sidebar .profile{border-color:#EEE3CC66}
-.topbar,.panel,.metric,.secondary,.subtle,.search,dialog{background:#EEE3CC}.metric.accent{background:#EEE3CC;border-color:#00C2B5;color:#151515}.info-strip,.integration-banner{background:#EEE3CC;border-color:#D3C4A6}.primary,.landing-primary{background:#00C2B5;color:#151515}.primary:hover,.landing-primary:hover{background:#00A99E;color:#151515}.landing-card,.landing-card-icon{background:#EEE3CC}.landing-card-icon{color:#151515;border-color:#D3C4A6}.landing-hero h1 em{color:#151515}button:focus-visible,a:focus-visible{outline-color:#00C2B5}
+.topbar,.panel,.metric,.secondary,.subtle,.search,dialog{background:#EEE3CC}.metric.accent{background:#EEE3CC;border-color:#00C2B5;color:#151515}.info-strip,.integration-banner{background:#EEE3CC;border-color:#D3C4A6}.primary,.landing-primary{background:#00C2B5;color:#151515}.primary:hover,.landing-primary:hover{background:#00C2B5;color:#151515}.landing-card,.landing-card-icon{background:#EEE3CC}.landing-card-icon{color:#151515;border-color:#D3C4A6}.landing-hero h1 em{color:#151515}button:focus-visible,a:focus-visible{outline-color:#00C2B5}
 :root[data-theme="dark"] .sidebar{background:#151515;color:#EEE3CC;border-color:#151515}:root[data-theme="dark"] .sidebar .mini-promo{background:#EEE3CC;color:#151515}
 
 /* Visual polish for the three-color system: contrast comes from structure, borders and depth. */

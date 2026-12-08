@@ -5,7 +5,44 @@
 .branch-picker{display:grid;gap:6px;margin:0 0 22px;padding:14px 16px;border:1px solid var(--line,#e7e0d8);border-radius:14px;background:#fffaf5}.branch-picker label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#88796d}.branch-picker select{width:100%;border:0;background:transparent;color:#2d2926;font:inherit;font-weight:650;outline:none;padding:2px 0}
 .booking-header-actions{display:flex;align-items:center;gap:16px}.booking-header .theme-toggle{border-color:#e1e7dc;background:transparent;color:#151515}
 .booking-app{--booking-primary:#151515;--booking-accent:#00C2B5;--booking-cta:#00C2B5}.booking-app .booking-brand>svg{background:var(--booking-primary);color:var(--booking-accent)}.booking-app .shop-story{background:var(--booking-primary)}.booking-app .booking-kicker,.booking-app .shop-story .booking-kicker{color:var(--booking-accent)}.booking-app .booking-primary{background:var(--booking-cta);color:#151515}.booking-app .booking-primary:hover{filter:brightness(1.12)}.booking-app .time-options button.selected{background:var(--booking-primary);border-color:var(--booking-primary)}.booking-app .booking-steps .current>span{background:var(--booking-accent);border-color:var(--booking-accent)}
-:root[data-theme="dark"] .booking-app{background:#111615;color:#edf2ee}.booking-app .booking-header{border-color:#2b3533}.booking-app .booking-brand{color:#dbe9dc}.booking-app .booking-brand>span{color:#aab7ad;border-color:#3d4944}.booking-app .owner-link{color:#b6c4b8}.booking-app .booking-title h2,.booking-app .booking-content>h2{color:#edf2ee}.booking-app .booking-title>p:last-child,.booking-app .booking-subtitle,.booking-app .booking-small{color:#a6b1a8}.booking-app .booking-steps{border-color:#2b3533}.booking-app .booking-steps .current{color:#EEE3CC}.booking-app .service-option,.booking-app .barber-options button,.booking-app .confirmation-card,.booking-app .booking-secondary,.booking-app .booking-field input,.booking-app .branch-picker{background:#1a201f;color:#edf2ee;border-color:#35413c}.booking-app .service-option:hover,.booking-app .service-option.selected,.booking-app .barber-options .selected{background:#283a2a;border-color:#151515}.booking-app .service-option h3,.booking-app .service-option>strong,.booking-app .booking-summary>div strong,.booking-app .booking-summary>strong,.booking-app .confirmation-card h3{color:#e6f0e4}.booking-app .service-option>div>span,.booking-app .booking-summary span,.booking-app .booking-field,.booking-app .branch-picker label{color:#151515}.booking-app .booking-summary,.booking-app .booking-footer{border-color:#2f3b35}.booking-app .booking-secondary{color:#EEE3CC}.booking-app .booking-check{color:#a8b6a8}.booking-app .booking-error{background:#3a2927;border-color:#624038;color:#efb5a5}.booking-app .booking-notice{background:#293a29;color:#EEE3CC}.booking-app .slots-empty{background:#243126;border-color:#151515;color:#EEE3CC}.booking-app .branch-picker select{color:#edf2ee}
+:root[data-theme="dark"] .booking-app{background:#151515;color:#EEE3CC}
+:root[data-theme="dark"] .booking-app .booking-header{border-color:#514A3D}
+:root[data-theme="dark"] .booking-app .booking-brand{color:#EEE3CC}
+:root[data-theme="dark"] .booking-app .booking-brand>span{color:#D3C4A6;border-color:#514A3D}
+:root[data-theme="dark"] .booking-app .owner-link{color:#D3C4A6}
+:root[data-theme="dark"] .booking-app .booking-title h2,
+:root[data-theme="dark"] .booking-app .booking-content>h2{color:#EEE3CC}
+:root[data-theme="dark"] .booking-app .booking-title>p:last-child,
+:root[data-theme="dark"] .booking-app .booking-subtitle,
+:root[data-theme="dark"] .booking-app .booking-small{color:#D3C4A6}
+:root[data-theme="dark"] .booking-app .booking-steps{border-color:#514A3D}
+:root[data-theme="dark"] .booking-app .booking-steps .current{color:#EEE3CC}
+:root[data-theme="dark"] .booking-app .service-option,
+:root[data-theme="dark"] .booking-app .barber-options button,
+:root[data-theme="dark"] .booking-app .confirmation-card,
+:root[data-theme="dark"] .booking-app .booking-secondary,
+:root[data-theme="dark"] .booking-app .booking-field input,
+:root[data-theme="dark"] .booking-app .branch-picker{background:#151515;color:#EEE3CC;border-color:#514A3D}
+:root[data-theme="dark"] .booking-app .service-option:hover,
+:root[data-theme="dark"] .booking-app .service-option.selected,
+:root[data-theme="dark"] .booking-app .barber-options .selected{background:#00C2B5;border-color:#00C2B5;color:#151515}
+:root[data-theme="dark"] .booking-app .service-option h3,
+:root[data-theme="dark"] .booking-app .service-option>strong,
+:root[data-theme="dark"] .booking-app .booking-summary>div strong,
+:root[data-theme="dark"] .booking-app .booking-summary>strong,
+:root[data-theme="dark"] .booking-app .confirmation-card h3{color:#EEE3CC}
+:root[data-theme="dark"] .booking-app .service-option>div>span,
+:root[data-theme="dark"] .booking-app .booking-summary span,
+:root[data-theme="dark"] .booking-app .booking-field,
+:root[data-theme="dark"] .booking-app .branch-picker label{color:#D3C4A6}
+:root[data-theme="dark"] .booking-app .booking-summary,
+:root[data-theme="dark"] .booking-app .booking-footer{border-color:#514A3D}
+:root[data-theme="dark"] .booking-app .booking-secondary{color:#EEE3CC}
+:root[data-theme="dark"] .booking-app .booking-check{color:#D3C4A6}
+:root[data-theme="dark"] .booking-app .booking-error{background:#3a2927;border-color:#624038;color:#efb5a5}
+:root[data-theme="dark"] .booking-app .booking-notice{background:#151515;color:#00C2B5}
+:root[data-theme="dark"] .booking-app .slots-empty{background:#151515;border-color:#00C2B5;color:#EEE3CC}
+:root[data-theme="dark"] .booking-app .branch-picker select{color:#EEE3CC}
 
 /* Mobile-first booking polish: the public flow is primarily used from a phone. */
 @media(max-width:700px){
@@ -35,7 +72,7 @@
  .confirmation-card{padding:20px;margin-top:20px}.confirmation-card h3{font-size:20px;margin-bottom:18px}.confirmation-card p{font-size:13px;margin:11px 0}.confirmation-total{margin-top:20px;padding-top:16px}
  .manage-actions{margin-top:18px}.manage-actions button{padding:10px 0;font-size:13px}
 }
-:root[data-theme="dark"] .booking-header{background:#111615ee;border-color:#2b3533}
+:root[data-theme="dark"] .booking-header{background:#151515ee;border-color:#514A3D}
 @media(max-width:700px){
  .booking-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;border:0;border-radius:12px;padding:8px;background:#edf2e8}
  .booking-steps button{min-width:0;min-height:58px;justify-content:center;flex-direction:column;gap:5px;border-radius:9px;padding:7px 3px;font-size:11px;line-height:1.15;color:#8c9785}
@@ -51,7 +88,7 @@
  .booking-confirmed .booking-content>h2{font-size:27px}
  .booking-confirmed .confirmation-card{margin-top:18px}
 }
-:root[data-theme="dark"] .booking-steps{background:#202a24}:root[data-theme="dark"] .booking-steps button.current{background:#29382d;color:#EEE3CC}
+:root[data-theme="dark"] .booking-steps{background:#151515}:root[data-theme="dark"] .booking-steps button.current{background:#00C2B5;color:#151515}
 
 /* Current Barbapp palette: Marfil Antiguo 60%, Negro Piano 30%, Turquesa Surf 10%. */
 .booking-app{--booking-primary:#151515;--booking-accent:#00C2B5;--booking-cta:#00C2B5;background:#EEE3CC;color:#151515}
