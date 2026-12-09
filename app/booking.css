@@ -202,3 +202,32 @@
  .month-day{min-height:36px;font-size:13px}
  .month-weekdays span{font-size:10px}
 }
+
+/* Horarios agrupados: ambas tarjetas conservan la misma altura y el listado se desplaza dentro. */
+.time-periods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.time-period-card{height:245px;min-height:245px;display:flex;flex-direction:column;overflow:hidden;border:1px solid #D3C4A6;border-radius:12px;background:rgba(255,255,255,.22)}
+.time-period-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:62px;padding:12px 13px;text-align:left;border-bottom:1px solid #D3C4A6;color:#151515}
+.time-period-toggle>span{display:grid;gap:3px}
+.time-period-toggle strong{font:700 15px Manrope,sans-serif}
+.time-period-toggle small{font-size:11px;color:#776F62;font-weight:500}
+.time-period-toggle svg{width:29px;height:29px;padding:5px;border:1px solid rgba(255,255,255,.7);border-radius:50%;background:rgba(255,255,255,.34);box-shadow:inset 0 1px rgba(255,255,255,.8),0 3px 10px rgba(21,21,21,.12);backdrop-filter:blur(8px);flex-shrink:0}
+.time-period-toggle:hover svg{background:rgba(255,255,255,.62);transform:translateY(-1px)}
+.time-period-body{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;overflow-y:auto;align-content:start;padding:10px;scrollbar-width:thin}
+.time-period-body.is-open{display:grid;flex:1}
+.time-period-body button{min-height:38px;border:1px solid #D3C4A6;border-radius:8px;background:rgba(255,255,255,.34);color:#151515;font-size:13px;font-weight:700;box-shadow:0 2px 0 rgba(21,21,21,.08)}
+.time-period-body button:hover{border-color:#00C2B5}
+.time-period-body button.selected{background:#151515;border-color:#151515;color:#EEE3CC}
+:root[data-theme="dark"] .time-period-card{border-color:#514A3D;background:rgba(21,21,21,.72)}
+:root[data-theme="dark"] .time-period-toggle{border-color:#514A3D;color:#EEE3CC}
+:root[data-theme="dark"] .time-period-toggle small{color:#D3C4A6}
+:root[data-theme="dark"] .time-period-toggle svg{border-color:#514A3D;background:rgba(238,227,204,.12);box-shadow:inset 0 1px rgba(238,227,204,.25),0 3px 10px rgba(0,0,0,.25)}
+:root[data-theme="dark"] .time-period-toggle:hover svg{background:rgba(0,194,181,.26)}
+:root[data-theme="dark"] .time-period-body button{border-color:#514A3D;background:rgba(21,21,21,.75);color:#EEE3CC;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+:root[data-theme="dark"] .time-period-body button.selected{background:#00C2B5;border-color:#00C2B5;color:#151515}
+@media(max-width:700px){
+ .time-periods{grid-template-columns:1fr;gap:10px}
+ .time-period-card{height:220px;min-height:220px}
+ .time-period-toggle{min-height:58px;padding:11px 12px}
+ .time-period-body{padding:9px;gap:7px}
+ .time-period-body button{min-height:42px;font-size:14px}
+}
