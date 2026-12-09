@@ -33,10 +33,12 @@ async function sendWhatsApp(to:string,body:string){
  try{const r=await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`,{method:'POST',headers:{Authorization:'Basic '+btoa(`${sid}:${token}`),'Content-Type':'application/x-www-form-urlencoded'},body:params});if(!r.ok){const detail=await r.text();return {status:'failed' as const,error:`Twilio rechazó el mensaje (${r.status}): ${detail.slice(0,180)}`};}return {status:'sent' as const};}catch(e){return {status:'failed' as const,error:e instanceof Error?e.message:'No se pudo conectar con Twilio.'};}
 }
 
-async function sendEmail(to:string,subject:string,html:string,textBody:string){
- const runtime=process.env as RuntimeEnv,key=runtime.RESEND_API_KEY,from=runtime.NOTIFICATIONS_FROM_EMAIL;
+function safeHeader(value:string){return value.replace(/[\r\n]/g,' ').trim();}
+async function sendEmail(to:string,subject:string,html:string,textBody:string,configuredFrom:string,configuredName:string){
+ const runtime=process.env as RuntimeEnv,key=runtime.RESEND_API_KEY,from=configuredFrom.trim()||runtime.NOTIFICATIONS_FROM_EMAIL;
  if(!key||!from)return {status:'failed' as const,error:'Falta configurar el proveedor de email (Resend).'};
- try{const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify({from,to:[to],subject,html,text:textBody})});if(!r.ok){const detail=await r.text();return {status:'failed' as const,error:`Resend rechazó el mensaje (${r.status}): ${detail.slice(0,180)}`};}return {status:'sent' as const};}catch(e){return {status:'failed' as const,error:e instanceof Error?e.message:'No se pudo conectar con Resend.'};}
+ const sender=safeHeader(configuredName)||'Barbapp';
+ try{const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify({from:`${sender} <${from}>`,to:[to],subject,html,text:textBody})});if(!r.ok){const detail=await r.text();return {status:'failed' as const,error:`Resend rechazó el mensaje (${r.status}): ${detail.slice(0,180)}`};}return {status:'sent' as const};}catch(e){return {status:'failed' as const,error:e instanceof Error?e.message:'No se pudo conectar con Resend.'};}
 }
 
 function duplicate(s:State,type:NotificationType,channel:Channel,a:Appointment){return s.notifications.some(n=>n.type===type&&n.channel===channel&&(a.id?n.appointmentId===a.id:n.clientId===a.clientId)&&n.status==='sent');}
@@ -47,7 +49,7 @@ export async function sendAppointmentNotifications(s:State,a:Appointment,type:No
  const c=contactFor(s,a),transactional=['confirmation','cancelled','rescheduled'].includes(type),manageUrl=token&&origin?`${origin}/reservar/${encodeURIComponent(s.booking.slug||'demo')}#turno=${token}`:'';
  const msg=template(s,a,type,manageUrl),results:Result[]=[];
  if(cfg.whatsappEnabled&&c.phone&&(transactional||c.consent)&&!duplicate(s,type,'whatsapp',a)){const r=await sendWhatsApp(c.phone,msg.text);results.push({channel:'whatsapp',recipient:c.phone,...r});addLog(s,type,'whatsapp',a,c.phone,{channel:'whatsapp',recipient:c.phone,...r});}
- if(cfg.emailEnabled&&c.email&&(transactional||c.consent)&&!duplicate(s,type,'email',a)){const r=await sendEmail(c.email,msg.title,msg.html,msg.text);results.push({channel:'email',recipient:c.email,...r});addLog(s,type,'email',a,c.email,{channel:'email',recipient:c.email,...r});}
+ if(cfg.emailEnabled&&c.email&&(transactional||c.consent)&&!duplicate(s,type,'email',a)){const r=await sendEmail(c.email,msg.title,msg.html,msg.text,cfg.fromEmail,cfg.senderName);results.push({channel:'email',recipient:c.email,...r});addLog(s,type,'email',a,c.email,{channel:'email',recipient:c.email,...r});}
  return results;
 }
 

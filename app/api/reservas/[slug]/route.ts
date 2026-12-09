@@ -5,7 +5,7 @@ import {createBookingSession, findShop, getBookingSession} from '../../../../lib
 type Context={params:Promise<{slug:string}>};
 async function tokenHash(req:Request){const token=(req.headers.get('authorization')||'').replace(/^Bearer /,'');return /^[a-f0-9]{64}$/.test(token)?hashToken(token):null;}
 function forLocation(s:State,id?:string){if(!id||id===s.activeLocationId)return s;const next=structuredClone(s);applyAction(next,{type:'switch-location',id});return next;}
-async function persistNotificationLogs(owner:string,logs:State['notifications']){if(!logs.length)return;await mutate(owner,state=>{const ids=new Set(state.notifications.map(v=>v.id));state.notifications=[...logs.filter(v=>!ids.has(v.id)),...state.notifications].slice(0,500);return state;});}
+async function persistNotificationLogs(owner:string,locationId:string|undefined,logs:State['notifications']){if(!logs.length)return;await mutate(owner,state=>{const target=locationId?state.locations.find(v=>v.id===locationId):undefined;const current=target?.data.notifications||state.notifications,ids=new Set(current.map(v=>v.id)),merged=[...logs.filter(v=>!ids.has(v.id)),...current].slice(0,500);if(target){target.data.notifications=merged;if(state.activeLocationId===target.id)state.notifications=merged;}else state.notifications=merged;return state;});}
 export async function GET(req:Request,ctx:Context){
  const {slug}=await ctx.params,shop=await findShop(slug);if(!shop)return json({error:'No encontramos esta barbería.'},404);
  if(!await limit(req,slug,'read',300))return json({error:'Demasiadas consultas. Intentá más tarde.'},429);
@@ -44,13 +44,13 @@ export async function POST(req:Request,ctx:Context){
    if(!session||session.expires<Math.floor(Date.now()/1000))return json({error:'La sesión venció. Volvé a elegir un horario.'},401);
    if(a.acceptPolicy!==true)return json({error:'Aceptá las condiciones de reserva.'},400);
    const s=await mutate(shop.owner,state=>{const next=bookOnline(forLocation(state,a.locationId),a,hash);return syncLocation(next)}),ap=s.appointments.find(v=>v.tokenHash===hash);
-   if(ap){const existingIds=new Set(s.notifications.map(n=>n.id));await sendAppointmentNotifications(s,ap,'confirmation',new URL(req.url).origin,((req.headers.get('authorization')||'').replace(/^Bearer /,'')));await persistNotificationLogs(shop.owner,s.notifications.filter(n=>!existingIds.has(n.id)));}
+   if(ap){const existingIds=new Set(s.notifications.map(n=>n.id));await sendAppointmentNotifications(s,ap,'confirmation',new URL(req.url).origin,((req.headers.get('authorization')||'').replace(/^Bearer /,'')));await persistNotificationLogs(shop.owner,a.locationId,s.notifications.filter(n=>!existingIds.has(n.id)));}
    return json({booking:bookingSummary(s,hash)});
   }
   if(a.type==='cancel'||a.type==='reschedule'){
    if(!bookingSummary(forLocation(await getState(shop.owner),a.locationId),hash))return json({error:'El enlace de gestión no es válido.'},404);
    const s=await mutate(shop.owner,state=>{const next=manageOnline(forLocation(state,a.locationId),a,hash);return syncLocation(next)}),ap=s.appointments.find(v=>v.tokenHash===hash);
-   if(ap){const existingIds=new Set(s.notifications.map(n=>n.id));await sendAppointmentNotifications(s,ap,a.type==='cancel'?'cancelled':'rescheduled',new URL(req.url).origin,((req.headers.get('authorization')||'').replace(/^Bearer /,'')));await persistNotificationLogs(shop.owner,s.notifications.filter(n=>!existingIds.has(n.id)));}
+   if(ap){const existingIds=new Set(s.notifications.map(n=>n.id));await sendAppointmentNotifications(s,ap,a.type==='cancel'?'cancelled':'rescheduled',new URL(req.url).origin,((req.headers.get('authorization')||'').replace(/^Bearer /,'')));await persistNotificationLogs(shop.owner,a.locationId,s.notifications.filter(n=>!existingIds.has(n.id)));}
    return json({booking:bookingSummary(s,hash)});
   }
   return json({error:'Acción no válida.'},400);
