@@ -3,7 +3,9 @@ import {processDueNotifications} from '../../../lib/notifications';
 import {listOwners} from '../../../lib/postgres';
 
 async function run(req:Request){
- const expected=process.env.NOTIFICATIONS_CRON_SECRET;
+ // Vercel sends its cron credential in Authorization: Bearer <CRON_SECRET>.
+ // Keep the legacy variable as a fallback so existing deployments keep working.
+ const expected=process.env.CRON_SECRET || process.env.NOTIFICATIONS_CRON_SECRET;
  const provided=(req.headers.get('authorization')||'').replace(/^Bearer /,'');
  if(!expected||provided!==expected)return json({error:'No autorizado.'},401);
  let processed=0,sent=0,failed=0;
